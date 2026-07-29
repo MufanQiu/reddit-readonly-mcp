@@ -1,24 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  DEFAULT_ALLOWED_SUBREDDITS,
-  loadConfig,
-  normalizeSubreddit,
-} from "../src/config.js";
+import { loadConfig, normalizeSubreddit } from "../src/config.js";
 
 const required = {
   REDDIT_CLIENT_ID: "client",
   REDDIT_CLIENT_SECRET: "secret",
-  REDDIT_REFRESH_TOKEN: "refresh",
   REDDIT_USERNAME: "reader",
 };
 
 describe("loadConfig", () => {
-  it("uses a conservative default allowlist", () => {
+  it("allows all public subreddits by default", () => {
     const config = loadConfig(required);
-    expect([...config.allowedSubreddits]).toEqual(
-      DEFAULT_ALLOWED_SUBREDDITS.map((value) => value.toLowerCase()),
-    );
+    expect(config.allowAllPublicSubreddits).toBe(true);
+    expect([...config.allowedSubreddits]).toEqual([]);
+  });
+
+  it("supports an explicit operator allowlist", () => {
+    const config = loadConfig({
+      ...required,
+      REDDIT_ALLOWED_SUBREDDITS: "r/ClaudeCode, OpenAI",
+    });
+    expect(config.allowAllPublicSubreddits).toBe(false);
+    expect([...config.allowedSubreddits]).toEqual(["claudecode", "openai"]);
   });
 
   it("caps cache lifetime at one hour", () => {

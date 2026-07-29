@@ -1,18 +1,9 @@
-export const DEFAULT_ALLOWED_SUBREDDITS = [
-  "ClaudeAI",
-  "ClaudeCode",
-  "OpenAI",
-  "codex",
-  "LocalLLaMA",
-  "MachineLearning",
-] as const;
-
 export interface RedditConfig {
+  allowAllPublicSubreddits: boolean;
   allowedSubreddits: ReadonlySet<string>;
   cacheTtlMs: number;
   clientId: string;
   clientSecret: string;
-  refreshToken: string;
   requestIntervalMs: number;
   userAgent: string;
   username: string;
@@ -48,23 +39,24 @@ export function normalizeSubreddit(value: string): string {
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): RedditConfig {
   const username = requireValue(env, "REDDIT_USERNAME");
-  const allowed = (env.REDDIT_ALLOWED_SUBREDDITS ??
-    DEFAULT_ALLOWED_SUBREDDITS.join(","))
+  const allowedValue = env.REDDIT_ALLOWED_SUBREDDITS?.trim() || "*";
+  const allowAllPublicSubreddits = allowedValue === "*";
+  const allowed = allowedValue
     .split(",")
     .map(normalizeSubreddit)
-    .filter(Boolean);
+    .filter((value) => value && value !== "*");
 
-  if (allowed.length === 0) {
+  if (!allowAllPublicSubreddits && allowed.length === 0) {
     throw new Error("REDDIT_ALLOWED_SUBREDDITS must contain at least one subreddit");
   }
 
   return {
+    allowAllPublicSubreddits,
     allowedSubreddits: new Set(allowed),
     cacheTtlMs:
       parseInteger(env.REDDIT_CACHE_TTL_SECONDS, 900, 0, 3600) * 1000,
     clientId: requireValue(env, "REDDIT_CLIENT_ID"),
     clientSecret: requireValue(env, "REDDIT_CLIENT_SECRET"),
-    refreshToken: requireValue(env, "REDDIT_REFRESH_TOKEN"),
     requestIntervalMs: parseInteger(
       env.REDDIT_REQUEST_INTERVAL_MS,
       1100,

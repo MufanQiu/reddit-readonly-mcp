@@ -118,7 +118,10 @@ export class RedditClient {
 
   private assertAllowed(value: string): string {
     const subreddit = normalizeSubreddit(value);
-    if (!this.config.allowedSubreddits.has(subreddit)) {
+    if (
+      !this.config.allowAllPublicSubreddits &&
+      !this.config.allowedSubreddits.has(subreddit)
+    ) {
       throw new Error(
         `Subreddit r/${subreddit} is outside REDDIT_ALLOWED_SUBREDDITS`,
       );
@@ -163,8 +166,7 @@ export class RedditClient {
     ).toString("base64");
     const response = await fetch("https://www.reddit.com/api/v1/access_token", {
       body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: this.config.refreshToken,
+        grant_type: "client_credentials",
       }),
       headers: {
         Authorization: `Basic ${credentials}`,
