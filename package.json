@@ -1,0 +1,47 @@
+{
+  "name": "reddit-readonly-mcp",
+  "version": "0.1.0",
+  "description": "Policy-conscious, read-only Reddit MCP server using approved OAuth access.",
+  "type": "module",
+  "bin": {
+    "reddit-readonly-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "PRIVACY.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm test",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "reddit",
+    "read-only"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MufanQiu/reddit-readonly-mcp.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "4.23.1",
+    "typescript": "6.0.3",
+    "vitest": "3.2.7"
+  }
+}
